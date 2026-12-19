@@ -4,13 +4,14 @@ use std::io;
 
 fn main_menu() {
     // introduce auto numbering for array components later
-    let menu_options: [&str; 6] = [
+    let menu_options: [&str; 7] = [
         "1. Number guessing game",
         "2. Current date and time",
         "3. Time since you were born",
         "4. Dice rolling simulator",
         "5. Fibbonacci number picker",
         "6. String reverser",
+        "7. Exit",
     ];
 
     for option in menu_options {
@@ -19,20 +20,21 @@ fn main_menu() {
 }
 
 fn main_menu_input() -> i32 {
-    println!("");
+    loop {
+        main_menu();
+        println!("\nSelect an option: ");
 
-    println!("Enter menu selection number: ");
+        let mut menu_selection = String::new();
 
-    let mut menu_selection = String::new();
+        io::stdin()
+            .read_line(&mut menu_selection)
+            .expect("Failed to reach line");
 
-    io::stdin()
-        .read_line(&mut menu_selection)
-        .expect("Failed to reach line");
-
-    menu_selection
-        .trim()
-        .parse()
-        .expect("Please enter a valid number!")
+        match menu_selection.trim().parse() {
+            Ok(num) => return num,
+            Err(_) => println!("Invalid input\n"),
+        };
+    }
 }
 
 fn guessing_game() {
@@ -52,7 +54,13 @@ fn guessing_game() {
             .read_line(&mut guess)
             .expect("Failed to read line");
 
-        let guess: u32 = guess.trim().parse().expect("Please type a number!");
+        let guess: u32 = match guess.trim().parse() {
+            Ok(num) => num,
+            Err(_) => {
+                println!("Invalid input!");
+                continue;
+            }
+        };
 
         match guess.cmp(&number) {
             Ordering::Less => println!("Too small!"),
@@ -68,11 +76,14 @@ fn guessing_game() {
 fn main() {
     println!("Welcome to rust-cruncher, a set of small tools written in rust!");
 
-    main_menu();
+    loop {
+        let choice = main_menu_input();
 
-    let choice = main_menu_input();
-
-    if choice == 1 {
-        guessing_game();
+        if choice == 1 {
+            guessing_game();
+        }
+        if choice == 7 {
+            return;
+        }
     }
 }
