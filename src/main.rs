@@ -10,16 +10,6 @@ use std::{
 const SLEEP_DEFAULT: u64 = 1500; // default sleep time to use across apps
 const SPEED_DEFAULT: u64 = 40; // default typing animation speed
 
-// Typing animation (with a newline)
-fn type_text_nl(message: &str, delay: u64) {
-    for letter in message.chars() {
-        print!("{}", letter);
-        io::stdout().flush().unwrap();
-        sleep(Duration::from_millis(delay));
-    }
-    println!();
-}
-
 // Typing animation without a newline
 fn type_text(message: &str, delay: u64) {
     for letter in message.chars() {
@@ -27,6 +17,22 @@ fn type_text(message: &str, delay: u64) {
         io::stdout().flush().unwrap();
         sleep(Duration::from_millis(delay));
     }
+}
+
+// Typing animation (with a newline)
+fn type_text_nl(message: &str, delay: u64) {
+    type_text(message, delay);
+    println!();
+}
+
+fn read_line() -> String {
+    let mut input = String::new();
+
+    io::stdin()
+        .read_line(&mut input)
+        .expect("Failed to read line");
+
+    input
 }
 
 fn main_menu(delay: u64) {
@@ -47,25 +53,19 @@ fn main_menu(delay: u64) {
     }
 }
 
-fn main_menu_input() -> i32 {
-    let mut speedup: f32 = 1.0;
+fn main_menu_input(delay: u64) -> i32 {
     loop {
-        main_menu((20.0 / speedup) as u64);
+        main_menu(delay);
         sleep(Duration::from_millis(50));
         type_text("\nPlease select an option: ", SPEED_DEFAULT);
 
-        let mut menu_selection = String::new();
+        let input = read_line();
 
-        io::stdin()
-            .read_line(&mut menu_selection)
-            .expect("Failed to read line");
-
-        match menu_selection.trim().parse() {
+        match input.trim().parse() {
             Ok(num) => return num,
             Err(_) => {
                 clearscreen::clear().expect("Failed to clear screen");
                 type_text_nl("Invalid input!\n", SPEED_DEFAULT);
-                speedup += 0.5;
             }
         };
     }
@@ -75,29 +75,25 @@ fn guessing_game() {
     type_text_nl("\nThis is the number guessing game!", SPEED_DEFAULT);
     type_text_nl(
         "Your goal is to correctly guess the number between 1 and 100!\n",
-        SPEED_DEFAULT,
+        SPEED_DEFAULT / 2,
     );
 
     let number = rand::rng().random_range(1..=100);
 
     loop {
-        type_text("Please input your guess: ", SPEED_DEFAULT);
+        type_text("Please input your guess: ", SPEED_DEFAULT / 2);
 
-        let mut guess = String::new();
+        let input = read_line();
 
-        io::stdin()
-            .read_line(&mut guess)
-            .expect("Failed to read line");
-
-        let guess: u32 = match guess.trim().parse() {
+        let input: u32 = match input.trim().parse() {
             Ok(num) => num,
             Err(_) => {
-                type_text_nl("Invalid input!", SPEED_DEFAULT);
+                type_text_nl("Invalid input!", SPEED_DEFAULT / 2);
                 continue;
             }
         };
 
-        match guess.cmp(&number) {
+        match input.cmp(&number) {
             Ordering::Less => type_text_nl("Too small!\n", SPEED_DEFAULT),
             Ordering::Greater => type_text_nl("Too large!\n", SPEED_DEFAULT),
             Ordering::Equal => {
@@ -124,8 +120,15 @@ fn main() {
     sleep(Duration::from_millis(SLEEP_DEFAULT));
     println!();
 
+    let mut initial_delay: u64 = 20;
+    let mut game_loops = 0;
+
     loop {
-        let choice = main_menu_input();
+        if game_loops > 1 {
+            initial_delay = 10;
+        }
+
+        let choice = main_menu_input(initial_delay);
 
         match choice {
             1 => {
@@ -150,5 +153,7 @@ fn main() {
                 type_text_nl("Invalid input!\n", SPEED_DEFAULT);
             }
         }
+
+        game_loops += 1;
     }
 }
