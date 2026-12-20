@@ -1,8 +1,25 @@
+use clearscreen;
 use rand::prelude::*;
-use std::cmp::Ordering;
-use std::io;
+use std::{
+    cmp::Ordering,
+    io::{self, Write},
+    thread::sleep,
+    time::Duration,
+};
 
-fn main_menu() {
+const DEFAULT_SLEEP: u64 = 1500; // default sleep time to use across apps
+
+// Typing animation
+fn type_text(message: &str, delay: u64) {
+    for letter in message.chars() {
+        print!("{}", letter);
+        io::stdout().flush().unwrap();
+        sleep(Duration::from_millis(delay));
+    }
+    println!();
+}
+
+fn main_menu(delay: u64) {
     // introduce auto numbering for array components later
     let menu_options: [&str; 7] = [
         "1. Number guessing game",
@@ -15,14 +32,21 @@ fn main_menu() {
     ];
 
     for option in menu_options {
-        println!("{}", option);
+        for letter in option.chars() {
+            print!("{}", letter);
+            io::stdout().flush().unwrap();
+            sleep(Duration::from_millis(delay));
+        }
+        println!();
     }
 }
 
 fn main_menu_input() -> i32 {
+    let mut speedup: f32 = 1.0;
     loop {
-        main_menu();
-        println!("\nSelect an option: ");
+        main_menu((25.0 / speedup) as u64);
+        sleep(Duration::from_millis(50));
+        type_text("\nPlease select an option: ", 50);
 
         let mut menu_selection = String::new();
 
@@ -32,20 +56,25 @@ fn main_menu_input() -> i32 {
 
         match menu_selection.trim().parse() {
             Ok(num) => return num,
-            Err(_) => println!("Invalid input\n"),
+            Err(_) => {
+                clearscreen::clear().expect("Failed to clear screen");
+                println!("Invalid input!\n");
+                speedup += 1.5;
+            }
         };
     }
 }
 
 fn guessing_game() {
-    println!("");
-    println!("Welcome to the number guessing game!");
-    println!("Your goal is to correctly guess the number between 1 and 100!");
+    type_text("\nThis is the number guessing game!", 40);
+    type_text(
+        "\nYour goal is to correctly guess the number between 1 and 100!",
+        50,
+    );
 
     let number = rand::rng().random_range(1..=100);
 
     loop {
-        println!("");
         println!("Please input your guess: ");
 
         let mut guess = String::new();
@@ -63,10 +92,11 @@ fn guessing_game() {
         };
 
         match guess.cmp(&number) {
-            Ordering::Less => println!("Too small!"),
-            Ordering::Greater => println!("Too large!"),
+            Ordering::Less => println!("Too small!\n"),
+            Ordering::Greater => println!("Too large!\n"),
             Ordering::Equal => {
-                println!("Correct! You win!");
+                type_text("\nCorrect! You win!\n", 70);
+                sleep(Duration::from_millis(DEFAULT_SLEEP));
                 break;
             }
         }
@@ -74,16 +104,29 @@ fn guessing_game() {
 }
 
 fn main() {
-    println!("Welcome to rust-cruncher, a set of small tools written in rust!");
+    type_text(
+        "Welcome to rust-cruncher, a set of small tools written in rust!",
+        50,
+    );
+    sleep(Duration::from_millis(1500));
+    println!();
 
     loop {
         let choice = main_menu_input();
 
         if choice == 1 {
+            clearscreen::clear().expect("Failed to clear screen");
             guessing_game();
         }
         if choice == 7 {
+            println!();
+            type_text("Exiting...", 90);
             return;
+        }
+        if choice > 7 || choice <= 0 {
+            // ENSURE TO UPDATE ACCORDING TO AMOUNT OF APPS
+            clearscreen::clear().expect("Failed to clear screen");
+            println!("Invalid input!\n");
         }
     }
 }
