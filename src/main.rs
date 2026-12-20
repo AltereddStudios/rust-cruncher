@@ -7,7 +7,8 @@ use std::{
     time::Duration,
 };
 
-const DEFAULT_SLEEP: u64 = 1500; // default sleep time to use across apps
+const SLEEP_DEFAULT: u64 = 1500; // default sleep time to use across apps
+const SPEED_DEFAULT: u64 = 50; // default typing animation speed
 
 // Typing animation
 fn type_text(message: &str, delay: u64) {
@@ -32,12 +33,7 @@ fn main_menu(delay: u64) {
     ];
 
     for option in menu_options {
-        for letter in option.chars() {
-            print!("{}", letter);
-            io::stdout().flush().unwrap();
-            sleep(Duration::from_millis(delay));
-        }
-        println!();
+        type_text(option, delay);
     }
 }
 
@@ -46,7 +42,7 @@ fn main_menu_input() -> i32 {
     loop {
         main_menu((25.0 / speedup) as u64);
         sleep(Duration::from_millis(50));
-        type_text("\nPlease select an option: ", 50);
+        type_text("\nPlease select an option: ", SPEED_DEFAULT);
 
         let mut menu_selection = String::new();
 
@@ -58,7 +54,7 @@ fn main_menu_input() -> i32 {
             Ok(num) => return num,
             Err(_) => {
                 clearscreen::clear().expect("Failed to clear screen");
-                println!("Invalid input!\n");
+                type_text("Invalid input!\n", SPEED_DEFAULT);
                 speedup += 1.5;
             }
         };
@@ -66,16 +62,16 @@ fn main_menu_input() -> i32 {
 }
 
 fn guessing_game() {
-    type_text("\nThis is the number guessing game!", 40);
+    type_text("\nThis is the number guessing game!", SPEED_DEFAULT);
     type_text(
         "\nYour goal is to correctly guess the number between 1 and 100!",
-        50,
+        SPEED_DEFAULT,
     );
 
     let number = rand::rng().random_range(1..=100);
 
     loop {
-        println!("Please input your guess: ");
+        type_text("Please input your guess: ", SPEED_DEFAULT);
 
         let mut guess = String::new();
 
@@ -86,27 +82,29 @@ fn guessing_game() {
         let guess: u32 = match guess.trim().parse() {
             Ok(num) => num,
             Err(_) => {
-                println!("Invalid input!");
+                type_text("Invalid input!", SPEED_DEFAULT);
                 continue;
             }
         };
 
         match guess.cmp(&number) {
-            Ordering::Less => println!("Too small!\n"),
-            Ordering::Greater => println!("Too large!\n"),
+            Ordering::Less => type_text("Too small!\n", SPEED_DEFAULT),
+            Ordering::Greater => type_text("Too large!\n", SPEED_DEFAULT),
             Ordering::Equal => {
                 type_text("\nCorrect! You win!\n", 70);
-                sleep(Duration::from_millis(DEFAULT_SLEEP));
+                sleep(Duration::from_millis(SLEEP_DEFAULT));
                 break;
             }
         }
     }
 }
 
+fn current_time() {}
+
 fn main() {
     type_text(
         "Welcome to rust-cruncher, a set of small tools written in rust!",
-        50,
+        SPEED_DEFAULT,
     );
     sleep(Duration::from_millis(1500));
     println!();
@@ -114,19 +112,20 @@ fn main() {
     loop {
         let choice = main_menu_input();
 
-        if choice == 1 {
-            clearscreen::clear().expect("Failed to clear screen");
-            guessing_game();
-        }
-        if choice == 7 {
-            println!();
-            type_text("Exiting...", 90);
-            return;
-        }
-        if choice > 7 || choice <= 0 {
-            // ENSURE TO UPDATE ACCORDING TO AMOUNT OF APPS
-            clearscreen::clear().expect("Failed to clear screen");
-            println!("Invalid input!\n");
+        match choice {
+            1 => {
+                clearscreen::clear().expect("Failed to clear screen");
+                guessing_game();
+            }
+            7 => {
+                println!();
+                type_text("Exiting...", SPEED_DEFAULT);
+                return;
+            }
+            _ => {
+                clearscreen::clear().expect("Failed to clear screen");
+                type_text("Invalid input!\n", SPEED_DEFAULT);
+            }
         }
     }
 }
