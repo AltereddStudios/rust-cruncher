@@ -1,4 +1,5 @@
-use clearscreen;
+use chrono::Local;
+use clearscreen::clear;
 use rand::prelude::*;
 use std::{
     cmp::Ordering,
@@ -8,7 +9,7 @@ use std::{
 };
 
 const SLEEP_DEFAULT: u64 = 1500; // default sleep time to use across apps
-const SPEED_DEFAULT: u64 = 40; // default typing animation speed
+const SPEED_DEFAULT: u64 = 50; // defualt typing animation speed
 
 // Typing animation without a newline
 fn type_text(message: &str, delay: u64) {
@@ -23,6 +24,10 @@ fn type_text(message: &str, delay: u64) {
 fn type_text_nl(message: &str, delay: u64) {
     type_text(message, delay);
     println!();
+}
+
+fn clear_screen() {
+    clear().expect("Failed to clear screen");
 }
 
 fn read_line() -> String {
@@ -64,7 +69,7 @@ fn main_menu_input(delay: u64) -> i32 {
         match input.trim().parse() {
             Ok(num) => return num,
             Err(_) => {
-                clearscreen::clear().expect("Failed to clear screen");
+                clear_screen();
                 type_text_nl("Invalid input!\n", SPEED_DEFAULT);
             }
         };
@@ -75,7 +80,7 @@ fn guessing_game() {
     type_text_nl("\nThis is the number guessing game!", SPEED_DEFAULT);
     type_text_nl(
         "Your goal is to correctly guess the number between 1 and 100!\n",
-        SPEED_DEFAULT / 2,
+        SPEED_DEFAULT,
     );
 
     let number = rand::rng().random_range(1..=100);
@@ -98,7 +103,7 @@ fn guessing_game() {
             Ordering::Greater => type_text_nl("Too large!\n", SPEED_DEFAULT),
             Ordering::Equal => {
                 type_text("\nCorrect! ", SPEED_DEFAULT + 20);
-                sleep(Duration::from_millis(SLEEP_DEFAULT / 2));
+                sleep(Duration::from_millis(SLEEP_DEFAULT / 3));
                 type_text_nl("You win!", SPEED_DEFAULT + 20);
                 sleep(Duration::from_millis(SLEEP_DEFAULT));
                 println!();
@@ -108,7 +113,23 @@ fn guessing_game() {
     }
 }
 
-fn current_time() {}
+fn current_time() {
+    let now = Local::now();
+    type_text_nl(
+        &format!("Date: {}", now.format("%A, %d %B %Y")),
+        SPEED_DEFAULT,
+    );
+    type_text_nl(
+        &format!("Time: {}", now.format("%I:%M:%S %p")),
+        SPEED_DEFAULT,
+    );
+    type_text_nl(
+        &format!("Timezone: UTC{}", now.format("%:z")),
+        SPEED_DEFAULT,
+    );
+    println!();
+    sleep(Duration::from_millis(SLEEP_DEFAULT));
+}
 
 fn about_game() {}
 
@@ -117,39 +138,40 @@ fn main() {
         "Welcome to rust-cruncher, a set of small tools written in rust!",
         SPEED_DEFAULT,
     );
-    sleep(Duration::from_millis(SLEEP_DEFAULT));
+    sleep(Duration::from_millis(SLEEP_DEFAULT / 2));
     println!();
 
-    let mut initial_delay: u64 = 20;
-    let mut game_loops = 0;
+    let mut game_loops: u32 = 0;
 
     loop {
-        if game_loops > 1 {
-            initial_delay = 10;
-        }
+        let delay = if game_loops == 0 { 20 } else { 13 };
 
-        let choice = main_menu_input(initial_delay);
+        let choice = main_menu_input(delay);
 
         match choice {
             1 => {
-                clearscreen::clear().expect("Failed to clear screen");
+                clear_screen();
                 guessing_game();
             }
             2 => {
-                clearscreen::clear().expect("Failed to clear screen");
+                clear_screen();
                 current_time();
             }
+            3 => {
+                clear_screen();
+                println("coming soon!")
+            }
+            4..=6 => type_text_nl("coming soon!\n", SPEED_DEFAULT * 3),
             7 => {
-                clearscreen::clear().expect("Failed to clear screen");
+                clear_screen();
                 about_game();
             }
             8 => {
-                println!();
-                type_text_nl("Exiting...", SPEED_DEFAULT);
+                type_text_nl("\nExiting...", SPEED_DEFAULT);
                 return;
             }
             _ => {
-                clearscreen::clear().expect("Failed to clear screen");
+                clear_screen();
                 type_text_nl("Invalid input!\n", SPEED_DEFAULT);
             }
         }
