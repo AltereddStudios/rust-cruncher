@@ -159,7 +159,7 @@ fn main() {
             }
             3 => {
                 clear_screen();
-                println("coming soon!")
+                println!("coming soon!")
             }
             4..=6 => type_text_nl("coming soon!\n", SPEED_DEFAULT * 3),
             7 => {
