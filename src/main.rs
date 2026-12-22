@@ -40,6 +40,19 @@ fn read_line() -> String {
     input
 }
 
+fn input_number(prompt: &str, speed: u64) -> i64 {
+    loop {
+        type_text(prompt, speed);
+        let input = read_line();
+
+        if let Ok(num) = input.trim().parse::<i64>() {
+            return num;
+        }
+        println!();
+        type_text("Invalid input!", speed);
+    }
+}
+
 fn main_menu(delay: u64) {
     // introduce auto numbering for array components later
     let menu_options: [&str; 8] = [
@@ -131,7 +144,62 @@ fn current_time() {
     sleep(Duration::from_millis(SLEEP_DEFAULT));
 }
 
-fn about_game() {}
+fn time_since_birth() {
+    let year = loop {
+        let input = input_number("Enter your year of birth: ", SPEED_DEFAULT / 2);
+        if input < 0 || input > 9999 {
+            type_text_nl(
+                "Invalid year! Please enter a valid year!\n\n",
+                SPEED_DEFAULT / 2,
+            );
+        } else {
+            break input;
+        }
+    };
+
+    let is_leap_year = if (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0) {
+        true
+    } else {
+        false
+    };
+
+    let month = loop {
+        let input = input_number(
+            "Enter your month of birth (using month numbers 1-12): ",
+            SPEED_DEFAULT / 2,
+        );
+        if input <= 0 || input > 12 {
+            type_text_nl(
+                "Invalid month! Please enter a valid month number! \n",
+                SPEED_DEFAULT / 2,
+            );
+        } else {
+            break input;
+        }
+    };
+
+    let max_days = match month {
+        2 => 29,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    };
+
+    let day = loop {
+        let input = input_number("Enter your day of birth (number): ", SPEED_DEFAULT / 2);
+        if input <= 0 || input > max_days || !is_leap_year && month == 2 && input == 29 {
+            type_text_nl(
+                "Invalid day! Please enter a valid date! \n",
+                SPEED_DEFAULT / 2,
+            );
+        } else {
+            println!();
+            break input;
+        }
+    };
+
+    println!("Your date of birth is {day}/{month}/{year}\n");
+    // TBA SIMPLER INPUT SYSTEM
+}
 
 fn main() {
     type_text_nl(
@@ -159,14 +227,10 @@ fn main() {
             }
             3 => {
                 clear_screen();
-                println!("coming soon!")
+                time_since_birth();
             }
             4..=6 => type_text_nl("coming soon!\n", SPEED_DEFAULT * 3),
             7 => {
-                clear_screen();
-                about_game();
-            }
-            8 => {
                 type_text_nl("\nExiting...", SPEED_DEFAULT);
                 return;
             }
