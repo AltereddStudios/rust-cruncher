@@ -1,4 +1,4 @@
-use chrono::Local;
+use chrono::{Local, NaiveDate};
 use clearscreen::clear;
 use rand::prelude::*;
 use std::{
@@ -55,15 +55,14 @@ fn input_number(prompt: &str, speed: u64) -> i64 {
 
 fn main_menu(delay: u64) {
     // introduce auto numbering for array components later
-    let menu_options: [&str; 8] = [
+    let menu_options: [&str; 7] = [
         "1. Number guessing game",
         "2. Current date and time",
         "3. Time since you were born",
         "4. Dice rolling simulator",
         "5. Fibonacci number picker",
         "6. String reverser",
-        "7. About",
-        "8. Exit",
+        "7. Exit",
     ];
 
     for option in menu_options {
@@ -197,8 +196,38 @@ fn time_since_birth() {
         }
     };
 
-    println!("Your date of birth is {day}/{month}/{year}\n");
-    // TBA SIMPLER INPUT SYSTEM
+    type_text_nl(
+        &format!("Your date of birth is {day}/{month}/{year}\n"),
+        SPEED_DEFAULT,
+    );
+
+    let birth_date =
+        NaiveDate::from_ymd_opt(year as i32, month as u32, day as u32).expect("Invalid birth date");
+
+    let today = Local::now().date_naive();
+
+    let days_alive = today.signed_duration_since(birth_date).num_days();
+    let hours_alive = days_alive * 24;
+    let minutes_alive = hours_alive * 60;
+    let seconds_alive = minutes_alive * 60;
+
+    type_text_nl(
+        &format!("Days since birth: {days_alive}"),
+        SPEED_DEFAULT / 2,
+    );
+    type_text_nl(
+        &format!("Hours since birth: {hours_alive}"),
+        SPEED_DEFAULT / 2,
+    );
+    type_text_nl(
+        &format!("Minutes since birth: {minutes_alive}"),
+        SPEED_DEFAULT / 2,
+    );
+    type_text_nl(
+        &format!("Seconds since birth: {seconds_alive}\n"),
+        SPEED_DEFAULT / 2,
+    );
+    sleep(Duration::from_millis(SLEEP_DEFAULT));
 }
 
 fn main() {
