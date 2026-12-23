@@ -26,6 +26,20 @@ fn type_text_nl(message: &str, delay: u64) {
     println!();
 }
 
+fn format_number(number: i64) -> String {
+    let number = number.to_string();
+    let mut result = String::new();
+
+    for (i, digit) in number.chars().rev().enumerate() {
+        if i > 0 && i % 3 == 0 {
+            result.push(',');
+        }
+        result.push(digit);
+    }
+
+    result.chars().rev().collect()
+}
+
 fn clear_screen() {
     clear().expect("Failed to clear screen");
 }
@@ -40,29 +54,30 @@ fn read_line() -> String {
     input
 }
 
-fn input_number(prompt: &str, speed: u64) -> i64 {
+fn input_number(prompt: &str) -> i64 {
     loop {
-        type_text(prompt, speed);
+        print!("{prompt}");
+        io::stdout().flush().unwrap();
+
         let input = read_line();
 
         if let Ok(num) = input.trim().parse::<i64>() {
             return num;
         }
         println!();
-        type_text("Invalid input!", speed);
+        println!("Invalid input!");
     }
 }
 
 fn main_menu(delay: u64) {
     // introduce auto numbering for array components later
-    let menu_options: [&str; 7] = [
+    let menu_options: [&str; 6] = [
         "1. Number guessing game",
         "2. Current date and time",
         "3. Time since you were born",
         "4. Dice rolling simulator",
         "5. Fibonacci number picker",
-        "6. String reverser",
-        "7. Exit",
+        "6. Exit",
     ];
 
     for option in menu_options {
@@ -82,7 +97,7 @@ fn main_menu_input(delay: u64) -> i32 {
             Ok(num) => return num,
             Err(_) => {
                 clear_screen();
-                type_text_nl("Invalid input!\n", SPEED_DEFAULT);
+                println!("Invalid input!\n");
             }
         };
     }
@@ -98,14 +113,14 @@ fn guessing_game() {
     let number = rand::rng().random_range(1..=100);
 
     loop {
-        type_text("Please input your guess: ", SPEED_DEFAULT / 2);
+        type_text("Please input your guess: ", SPEED_DEFAULT);
 
         let input = read_line();
 
         let input: u32 = match input.trim().parse() {
             Ok(num) => num,
             Err(_) => {
-                type_text_nl("Invalid input!", SPEED_DEFAULT / 2);
+                println!("Invalid input!");
                 continue;
             }
         };
@@ -145,12 +160,9 @@ fn current_time() {
 
 fn time_since_birth() {
     let year = loop {
-        let input = input_number("Enter your year of birth: ", SPEED_DEFAULT / 2);
+        let input = input_number("Enter your year of birth: ");
         if input < 0 || input > 9999 {
-            type_text_nl(
-                "Invalid year! Please enter a valid year!\n\n",
-                SPEED_DEFAULT / 2,
-            );
+            println!("Invalid year! Please enter a valid year!\n\n");
         } else {
             break input;
         }
@@ -163,15 +175,9 @@ fn time_since_birth() {
     };
 
     let month = loop {
-        let input = input_number(
-            "Enter your month of birth (using month numbers 1-12): ",
-            SPEED_DEFAULT / 2,
-        );
+        let input = input_number("Enter your month of birth (using month numbers 1-12): ");
         if input <= 0 || input > 12 {
-            type_text_nl(
-                "Invalid month! Please enter a valid month number! \n",
-                SPEED_DEFAULT / 2,
-            );
+            println!("Invalid month! Please enter a valid month number! \n");
         } else {
             break input;
         }
@@ -184,12 +190,9 @@ fn time_since_birth() {
     };
 
     let day = loop {
-        let input = input_number("Enter your day of birth (number): ", SPEED_DEFAULT / 2);
+        let input = input_number("Enter your day of birth (number): ");
         if input <= 0 || input > max_days || !is_leap_year && month == 2 && input == 29 {
-            type_text_nl(
-                "Invalid day! Please enter a valid date! \n",
-                SPEED_DEFAULT / 2,
-            );
+            println!("Invalid day! Please enter a valid date! \n");
         } else {
             println!();
             break input;
@@ -206,28 +209,36 @@ fn time_since_birth() {
 
     let today = Local::now().date_naive();
 
+    if birth_date > today {
+        type_text_nl("Birth date cannot be in the future!\n", SPEED_DEFAULT / 2);
+        return;
+    }
+
     let days_alive = today.signed_duration_since(birth_date).num_days();
     let hours_alive = days_alive * 24;
-    let minutes_alive = hours_alive * 60;
-    let seconds_alive = minutes_alive * 60;
+    let mins_alive = hours_alive * 60;
+    let secs_alive = mins_alive * 60;
+
+    type_text_nl("Time since birth:", SPEED_DEFAULT);
 
     type_text_nl(
-        &format!("Days since birth: {days_alive}"),
-        SPEED_DEFAULT / 2,
+        &format!("{:<10} {}", "Days:", format_number(days_alive)),
+        SPEED_DEFAULT,
     );
     type_text_nl(
-        &format!("Hours since birth: {hours_alive}"),
-        SPEED_DEFAULT / 2,
+        &format!("{:<10} {}", "Hours:", format_number(hours_alive)),
+        SPEED_DEFAULT,
     );
     type_text_nl(
-        &format!("Minutes since birth: {minutes_alive}"),
-        SPEED_DEFAULT / 2,
+        &format!("{:<10} {}", "Minutes:", format_number(mins_alive)),
+        SPEED_DEFAULT,
     );
     type_text_nl(
-        &format!("Seconds since birth: {seconds_alive}\n"),
-        SPEED_DEFAULT / 2,
+        &format!("{:<10} {}", "Seconds:", format_number(secs_alive)),
+        SPEED_DEFAULT,
     );
-    sleep(Duration::from_millis(SLEEP_DEFAULT));
+    sleep(Duration::from_millis(SLEEP_DEFAULT * 2));
+    println!();
 }
 
 fn main() {
@@ -258,14 +269,14 @@ fn main() {
                 clear_screen();
                 time_since_birth();
             }
-            4..=6 => type_text_nl("coming soon!\n", SPEED_DEFAULT * 3),
-            7 => {
+            4..=5 => type_text_nl("coming soon!\n", SPEED_DEFAULT * 3),
+            6 => {
                 type_text_nl("\nExiting...", SPEED_DEFAULT);
                 return;
             }
             _ => {
                 clear_screen();
-                type_text_nl("Invalid input!\n", SPEED_DEFAULT);
+                println!("Invalid input!\n");
             }
         }
 
