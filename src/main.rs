@@ -65,19 +65,18 @@ fn input_number(prompt: &str) -> i64 {
             return num;
         }
         println!();
-        println!("Invalid input!");
+        println!("Invalid input!\n");
     }
 }
 
 fn main_menu(delay: u64) {
     // introduce auto numbering for array components later
-    let menu_options: [&str; 6] = [
+    let menu_options: [&str; 5] = [
         "1. Number guessing game",
         "2. Current date and time",
         "3. Time since you were born",
-        "4. Dice rolling simulator",
-        "5. Fibonacci number picker",
-        "6. Exit",
+        "4. Dice rolling simulator (d6)",
+        "5. Exit",
     ];
 
     for option in menu_options {
@@ -241,12 +240,71 @@ fn time_since_birth() {
     println!();
 }
 
+fn dice_simulator() {
+    type_text_nl("This is the dice rolling simulator", SPEED_DEFAULT / 2);
+    type_text_nl(
+        "With it, you are able to roll x amount of d6 die, and see statistics!\n",
+        SPEED_DEFAULT / 2,
+    );
+
+    let dice_count = loop {
+        let input = input_number("How many die would you like to roll: ");
+
+        if input > 0 {
+            break input;
+        }
+
+        println!("Please enter a valid positive integer!");
+    };
+
+    let mut freq = [0u64; 6];
+    let mut total: u64 = 0;
+
+    type_text_nl(&format!("\nRolling {dice_count} d6 dice..."), SPEED_DEFAULT);
+
+    // rolling die and adding to total
+    let mut rng = rand::rng();
+
+    for _ in 0..dice_count {
+        let roll = rng.random_range(1..=6);
+
+        freq[(roll - 1) as usize] += 1;
+        total += roll;
+    }
+
+    // mean calc
+    let mean = total as f64 / dice_count as f64;
+
+    // mode calc
+    let highest_freq = *freq.iter().max().unwrap();
+
+    println!("\nResults");
+
+    for (index, &freq) in freq.iter().enumerate() {
+        let percentage = freq as f64 / dice_count as f64 * 100.0;
+
+        println!("{}: {:>6} ({:.2}%)", index + 1, freq, percentage);
+    }
+
+    println!("\nMean: {:.4}", mean);
+    print!("Mode: ");
+
+    for (index, &frequency) in freq.iter().enumerate() {
+        if frequency == highest_freq {
+            print!("{} ", index + 1);
+        }
+    }
+
+    println!();
+    sleep(Duration::from_millis(SLEEP_DEFAULT * 2));
+}
+
 fn main() {
     type_text_nl(
         "Welcome to rust-cruncher, a set of small tools written in rust!",
         SPEED_DEFAULT,
     );
-    sleep(Duration::from_millis(SLEEP_DEFAULT / 2));
+    sleep(Duration::from_millis(SLEEP_DEFAULT / 3));
     println!();
 
     let mut game_loops: u32 = 0;
@@ -269,8 +327,11 @@ fn main() {
                 clear_screen();
                 time_since_birth();
             }
-            4..=5 => type_text_nl("coming soon!\n", SPEED_DEFAULT * 3),
-            6 => {
+            4 => {
+                clear_screen();
+                dice_simulator();
+            }
+            5 => {
                 type_text_nl("\nExiting...", SPEED_DEFAULT);
                 return;
             }
