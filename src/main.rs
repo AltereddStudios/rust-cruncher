@@ -295,7 +295,7 @@ fn dice_simulator() {
         }
     }
 
-    println!();
+    println!("\n");
     sleep(Duration::from_millis(SLEEP_DEFAULT * 2));
 }
 
