@@ -2,7 +2,8 @@
 Rust cruncher is a set of small tools written in rust.
 
 ## Screenshots
-
+![Main menu](images/menu.png)
+![Dice roller](images/dice.png)
 
 ## Features
 - Number guessing game: Try and correctly guess the number between 1 and 100
@@ -12,6 +13,8 @@ Rust cruncher is a set of small tools written in rust.
 
 ## How to run
 Download the file for your system from the releases page
+
+Note: Only the linux release has been properly tested to work
 
 ### Windows
 Run rust-cruncher.exe by double clicking
