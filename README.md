@@ -20,7 +20,7 @@ Run rust-cruncher.exe by double clicking
 ```
 cd ~/Downloads
 chmod +x rust_cruncher-linux
-./rust_cruncher-linux
+./rust-cruncher-linux
 ```
 
 
